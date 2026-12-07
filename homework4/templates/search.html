@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - My Python Comment Board{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div>
+        <h1>
+            {% if search_text and search_author %}
+                Search Results for "{{ search_text }}" by "{{ search_author }}":
+            {% elif search_text %}
+                Search Results for "{{ search_text }}":
+            {% elif search_author %}
+                Search Results for Author "{{ search_author }}":
+            {% else %}
+                Search Results (All Comments):
+            {% endif %}
+        </h1>
+        {% if search_text or search_author %}
+            <div class="filter-chips">
+                {% if search_text %}
+                    <span class="filter-chip">Text / Hashtag: {{ search_text }}</span>
+                {% endif %}
+                {% if search_author %}
+                    <span class="filter-chip">Author: {{ search_author }}</span>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    <div class="stat-chip">
+        <strong>{{ comments | length }}</strong> of {{ total_count }} matching
+    </div>
+</div>
+
+<!-- Search Results Table -->
+<section class="card">
+    <div class="card-header">
+        <h2>Matching Comments</h2>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">&larr; Back to Main Page</a>
+    </div>
+    <table class="posts-table">
+        <thead>
+            <tr>
+                <th class="author-col">Author &amp; Time</th>
+                <th>Comment &amp; Hashtags</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if comments %}
+                {% for post in comments %}
+                    <tr>
+                        <td class="author-col">
+                            <div class="author-cell">
+                                <span class="avatar">{{ post.author[0] if post.author else "?" }}</span>
+                                <div>
+                                    <a href="{{ url_for('search', author=post.author) }}" class="author-name" title="View posts by {{ post.author }}">
+                                        {{ post.author }}
+                                    </a>
+                                    <span class="post-time">{{ post.timestamp }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <p class="post-comment">{{ post.comment }}</p>
+                            {% if post.hashtags_list %}
+                                <div class="tag-list">
+                                    {% for tag in post.hashtags_list %}
+                                        <a href="{{ url_for('search', search_text=tag) }}" class="tag-pill">{{ tag }}</a>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="2" class="empty-state">
+                        <strong>No matching comments found.</strong>
+                        <p>Try a different keyword, hashtag, or author name below.</p>
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</section>
+
+<!-- Search Comments Form -->
+<section class="card">
+    <div class="card-header">
+        <h2>Search Comments:</h2>
+    </div>
+    <form method="POST" action="{{ url_for('search') }}">
+        <div class="form-row-2">
+            <div class="form-group">
+                <label for="search_text">Enter search text:</label>
+                <input
+                    type="text"
+                    id="search_text"
+                    name="search_text"
+                    value="{{ search_text }}"
+                    placeholder="Words or hashtags (e.g. #NBA)"
+                >
+            </div>
+            <div class="form-group">
+                <label for="author">Author:</label>
+                <input
+                    type="text"
+                    id="author"
+                    name="author"
+                    value="{{ search_author }}"
+                    placeholder="Filter by author name"
+                >
+            </div>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Search</button>
+            {% if search_text or search_author %}
+                <a href="{{ url_for('search') }}" class="btn btn-secondary">Clear Filters</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if trending_tags %}
+        <div class="trending-section">
+            <div class="trending-label">Popular Hashtags</div>
+            <div class="tag-list">
+                {% for tag, count in trending_tags %}
+                    <a href="{{ url_for('search', search_text=tag) }}" class="tag-pill">
+                        {{ tag }} <span class="tag-count">({{ count }})</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</section>
+
+<div class="back-banner">
+    <p style="margin: 0;">Back to the <a href="{{ url_for('index') }}" class="back-link">main page</a>.</p>
+</div>
+{% endblock %}
+
